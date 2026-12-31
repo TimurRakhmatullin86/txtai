@@ -227,6 +227,24 @@ class TestApp(unittest.TestCase):
 
         self.assertIs(app.pipelines["rag"].similarity, app.pipelines["reranker"])
 
+    def testIndexClose(self):
+        """
+        Test that the existing embeddings instance is closed when an index is rebuilt
+        """
+
+        app = Application({"writable": True, "embeddings": {"keyword": True, "content": True}})
+
+        previous = app.embeddings
+        with patch.object(previous, "close", wraps=previous.close) as close:
+            app.add(["alpha", "beta"])
+            app.index()
+
+            close.assert_called_once()
+
+        with app.embeddings:
+            self.assertIsNot(app.embeddings, previous)
+            self.assertEqual(app.count(), 2)
+
     def testReindexAutoId(self):
         """
         Rebuilding a content index must not reuse a surviving document's ID

@@ -242,6 +242,10 @@ class Application:
             )
 
         elif "embeddings" in self.config:
+            # Close existing embeddings, if any, to free resources
+            if self.embeddings:
+                self.embeddings.close()
+
             # Create new embeddings with config
             self.embeddings = Embeddings(config)
 
